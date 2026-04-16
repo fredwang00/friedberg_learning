@@ -48,3 +48,32 @@ test('simulateCodon records rejections in events', () => {
   const rejections2 = result.events.filter(e => e === 'reject_2').length;
   assert.ok(rejections1 + rejections2 >= 1, 'some rejection must happen');
 });
+
+import { runBatch } from '../src/kinetics.mjs';
+import { buildClassMatrix } from '../src/trna-classify.mjs';
+import { DEFAULT_MRNA } from '../src/trna-data.mjs';
+
+test('runBatch returns stats over N codons', () => {
+  const matrix = buildClassMatrix();
+  const result = runBatch({
+    n: 200,
+    mrna: DEFAULT_MRNA,
+    classMatrix: matrix,
+    config: defaultConfig(),
+    rng: mulberry32(2026),
+  });
+  assert.equal(result.accepted + result.failed, 200);
+  assert.ok(result.totalSimTime > 0);
+  assert.ok(result.speed > 0, 'codons per second > 0');
+  assert.ok(result.errorRate >= 0 && result.errorRate <= 1);
+  assert.ok(result.gtpTax >= 1, 'gtpTax ≥ 1 (at least one GTP per accepted)');
+});
+
+test('runBatch reproducibility with same seed', () => {
+  const matrix = buildClassMatrix();
+  const cfg = defaultConfig();
+  const a = runBatch({ n: 50, mrna: DEFAULT_MRNA, classMatrix: matrix, config: cfg, rng: mulberry32(1) });
+  const b = runBatch({ n: 50, mrna: DEFAULT_MRNA, classMatrix: matrix, config: cfg, rng: mulberry32(1) });
+  assert.equal(a.errorRate, b.errorRate);
+  assert.equal(a.totalSimTime, b.totalSimTime);
+});

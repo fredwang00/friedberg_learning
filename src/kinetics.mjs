@@ -2,6 +2,8 @@
 // Pure logic, no DOM. All randomness via injected rng (default: Math.random).
 
 import { RATE_CONSTANTS } from './trna-data.mjs';
+import { classConcentrations } from './trna-classify.mjs';
+import { codonAt, countCodons } from './mrna.mjs';
 
 export function defaultConfig() {
   return {
@@ -129,4 +131,39 @@ export function simulateCodon({
     }
   }
   return { accepted: false, acceptedClass: null, dt, gtpCount, events };
+}
+
+export function runBatch({ n, mrna, classMatrix, config, rng = Math.random }) {
+  const numCodons = countCodons(mrna);
+  let accepted = 0, failed = 0, misincorporations = 0;
+  let totalSimTime = 0, totalGtp = 0;
+  const decodingTimes = { cognate: [], near: [] };
+  const eventCounts = { reject_1: 0, reject_2: 0, accept: 0 };
+
+  for (let i = 0; i < n; i++) {
+    const codon = codonAt(mrna, i % numCodons);
+    const conc = classConcentrations(codon, classMatrix);
+    const result = simulateCodon({ concentrations: conc, config, rng });
+    if (result.accepted) {
+      accepted++;
+      if (result.acceptedClass === 'near') misincorporations++;
+      totalSimTime += result.dt;
+      totalGtp += result.gtpCount;
+      decodingTimes[result.acceptedClass].push(result.dt);
+      eventCounts.accept++;
+      eventCounts.reject_1 += result.events.filter(e => e === 'reject_1').length;
+      eventCounts.reject_2 += result.events.filter(e => e === 'reject_2').length;
+    } else {
+      failed++;
+    }
+  }
+  return {
+    n, accepted, failed, misincorporations,
+    totalSimTime,
+    speed: accepted / totalSimTime,
+    errorRate: accepted > 0 ? misincorporations / accepted : 0,
+    gtpTax: accepted > 0 ? totalGtp / accepted : 0,
+    decodingTimes,
+    eventCounts,
+  };
 }
