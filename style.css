@@ -1,0 +1,20 @@
+:root {
+  --bg: #0a0a0f;
+  --fg: #e8e8ec;
+  --accent: #4ade80;
+  --muted: #555;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+#app {
+  display: grid;
+  grid-template-rows: 15vh 60vh 25vh;
+  height: 100vh;
+}
+#assembly-line, #state-machine, #bottom { border-bottom: 1px solid var(--muted); }
+#bottom { display: grid; grid-template-columns: 1fr 1fr; }
