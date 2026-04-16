@@ -17,4 +17,5 @@ wireControls(sim, {
   onClearPareto: () => observables.clearPareto(),
 });
 
+sim.startStream({});
 window.__sim = sim;
