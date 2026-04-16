@@ -32,23 +32,32 @@ A running assembly-line animation of a real E. coli mRNA being translated serves
 ### 4.1 State graph (simplified Rodnina scheme)
 
 ```
-[C0: empty A-site]
-    │ k_bind × [T]
-    ▼
-[C1: initial binding] ── k_reject_1(tRNA) ──► [Rejected] ─► C0
-    │ k_forward_1(tRNA)
-    ▼
-[C2: GTP hydrolyzed]  ── k_reject_2(tRNA) ──► [Rejected] ─► C0
-    │ k_accommodate(tRNA)
-    ▼
-[Accepted] → ribosome advances one codon, emits aa
+                    [C0: empty A-site]
+                    /        |        \
+   k_bind × [T_cog]/  k_bind × [T_near] \ k_bind × [T_non]
+                  /          |           \
+          [C1_cog]       [C1_near]      [C1_non]
+              │               │              │
+     k_reject_1 /              │ k_reject_1  │ k_reject_1
+      k_forward_1              │ k_forward_1 │ (dominates;
+              │               │              │  near-always rejects)
+              ▼               ▼              ▼
+          [C2_cog]       [C2_near]      [C2_non]
+              │               │
+     k_reject_2 /              │ k_reject_2
+       k_accomm              │ k_accomm
+              │               │
+              ▼               ▼
+          [Accepted]    [Accepted/misincorporation]
 ```
+
+C0 has **three parallel outgoing Gillespie transitions** — one per tRNA class — with rates k_bind × [T_class]. The sampler picks which class arrived. Rejection at either checkpoint returns to C0, where the competition re-runs.
 
 Three tRNA classes compete per codon:
 
-- **Cognate** (Watson-Crick match): high k_forward, low k_reject at both checkpoints.
-- **Near-cognate** (single mismatch): intermediate rates; where discrimination actually lives.
-- **Non-cognate** (≥2 mismatches): k_reject_1 dominates; near-always rejected at first checkpoint.
+- **Cognate** (Watson-Crick at positions 1,2 + wobble at 3): high k_forward, low k_reject at both checkpoints.
+- **Near-cognate** (exactly one mismatch at position 1 or 2): intermediate rates; where discrimination actually lives.
+- **Non-cognate** (≥2 mismatches, or a hard mismatch at position 3): k_reject_1 dominates; near-always rejected at first checkpoint.
 
 ### 4.2 Rate constants
 
@@ -69,6 +78,7 @@ Predicted f₁ ≈ 3000×, f₂ ≈ 100×, combined discrimination ~10⁵. Obser
 - `TRNA_ABUNDANCES` — 43 E. coli tRNAs, copies per cell, from dos Reis, Savva, Wernisch 2004 (NAR).
 - `CODON_TABLE` — standard bacterial codon → amino acid + cognate tRNA assignment.
 - `DEFAULT_MRNA` — first ~30 codons of E. coli *dhfr* (dihydrofolate reductase) ORF.
+- `TRNA_CLASS_MATRIX` — precomputed 64×43 classification: for each (codon, tRNA) pair, one of {cognate, near-cognate, non-cognate} by the rule in §4.1. Per-codon effective concentrations [T_cognate], [T_near], [T_non] are then simply the abundance sums within each class. Simplification: we lump per-tRNA variation (e.g., canonical vs. G-U wobble pairs) into a class-averaged rate constant — intentional, called out here.
 - `ANTIBIOTIC_EFFECTS` — streptomycin, kirromycin, hygromycin rate perturbations:
   - **Streptomycin:** lowers k_reject_1 for near-cognate by ~10×.
   - **Kirromycin:** drives k_accommodate → 0, traps in C2.
@@ -79,11 +89,11 @@ Predicted f₁ ≈ 3000×, f₂ ≈ 100×, combined discrimination ~10⁵. Obser
 Per step:
 
 1. Compute total rate λ = Σ rates of transitions available from current state.
-2. Draw τ ~ Exp(1/λ) as waiting time.
+2. Draw τ ~ Exp(1/λ) as dwell time at the current state.
 3. Advance sim-time by τ.
 4. Pick next transition with probability rᵢ/λ.
 
-In stream mode: animate the transition over τ. In batch mode: skip rendering, accumulate statistics.
+In stream mode: τ controls how long the particle *sits stationary* at the current state. Visual traversal between states uses a fixed duration (~200 ms × speedFactor) — decoupled from τ so the animation never teleports (when τ is tiny) or crawls (when τ is huge). In batch mode: skip rendering entirely, accumulate statistics.
 
 ## 5. UI architecture
 
@@ -168,10 +178,11 @@ Batch size default: 10,000 codons per run (~1–2 s wall). Configurable 100 to 1
 
 Runs automatically on page load (console log; hard-fails in dev mode). Also user-runnable via "Run sanity check" button.
 
-- **Checkpoint ablation.** With k_reject_2 → 0, observed error matches 1/f₁ within 95% CI over 50k codons.
-- **Multiplicativity.** With both checkpoints, log(observed error) ≈ −log(f₁) − log(f₂) within CI.
-- **Detailed-balance off-rates.** Rejection/forward rate ratios reproduce published ΔG values.
-- **Concentration independence of fidelity.** Doubling [T] doubles speed but leaves error rate unchanged within CI.
+- **Checkpoint ablation.** With k_reject_2 → 0, observed error ≈ ([T_near]/[T_cog]) / f₁ within 95% CI over 50k codons.
+- **Multiplicativity.** With both checkpoints, log(observed error) ≈ log([T_near]/[T_cog]) − log(f₁) − log(f₂) within CI. (Concentration ratio term is essential — see §4.1.)
+- **Irreversibility of GTP hydrolysis.** Confirm the C1 → C2 transition is treated as one-way in the sampler (no reverse rate). Proofreading requires broken detailed balance at this step.
+- **Proportional scaling of fidelity with concentration ratio.** At fixed f₁, f₂, observed error scales linearly with [T_near]/[T_cog] (doubling the ratio doubles the error).
+- **Speed scales with total [T], fidelity does not.** Doubling all [T_class] uniformly doubles accepted-codon rate; error rate unchanged within CI.
 - **GTP accounting.** Σ(GTPs hydrolyzed) = accepted-codon count + checkpoint-2 rejection count. Zero tolerance — no accounting leaks.
 
 ## 9. References
@@ -186,7 +197,7 @@ Runs automatically on page load (console log; hard-fails in dev mode). Also user
 ## 10. Items to pin at implementation time
 
 - **Rate constants.** Values in §4.2 are representative / from memory. At implementation time, pull the exact numbers from Gromadski & Rodnina 2004 Table 1 and Johansson et al. 2008, verify f₁·f₂ reconstructs from them, and confirm predicted error rate falls in 10⁻³–10⁻⁴.
-- **f₁, f₂ slider semantics.** Decide how the user-facing sliders mutate underlying rate constants. Proposal: slider scales the near-cognate k_reject_i (and inverse-scales k_forward_i to preserve detailed balance) while leaving cognate rates fixed. Pin this before writing the core.
+- **f₁, f₂ slider semantics.** The sliders scale the near-cognate k_reject_i **directly**, leaving both cognate rates and near-cognate forward rates fixed. No compensating change to forward rates — kinetic proofreading requires broken detailed balance across the GTP hydrolysis step, so there is nothing thermodynamic to "preserve" along the forward pathway. f_i is a pure kinetic ratio, not a ΔG.
 - **Antibiotic rate perturbations.** Cite specific primary papers for streptomycin (likely Gromadski & Rodnina 2004 extension), kirromycin (Pape et al. 1998), hygromycin.
 - **Temperature → rate mapping.** ΔG-to-rate conversion function (Eyring or empirical Arrhenius). Pin reference temperature and activation energies.
 - **Cognate/near/non-cognate classification.** Precompute the 64 codons × 43 tRNAs = 2752-pair classification table (trivially small), rather than computing on the fly.
