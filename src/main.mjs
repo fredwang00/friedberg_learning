@@ -2,13 +2,15 @@
 
 import { Sim } from './sim.mjs';
 import { wireControls } from './controls.mjs';
+import { wireObservables } from './observables.mjs';
 
 const sim = new Sim();
+const observables = wireObservables(sim);
 
 wireControls(sim, {
   onRunBatch:    () => sim.runBatch({ n: 10000, seed: Date.now() }),
-  onRunSanity:   () => {},   // Task 16
-  onClearPareto: () => {},   // Task 11
+  onRunSanity:   () => {}, // Task 16
+  onClearPareto: () => observables.clearPareto(),
 });
 
 window.__sim = sim;
