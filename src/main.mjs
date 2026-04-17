@@ -2,8 +2,10 @@
 
 import { Sim } from './sim.mjs';
 import { wireControls } from './controls.mjs';
+import { wireAlleleBars } from './allele-bars.mjs';
 
 const sim = new Sim({ seed: 42, N: 2000, generations: 50, selectionStrength: 1, alpha: 0.05 });
+wireAlleleBars(sim);
 
 wireControls({
   onRun: (cfg) => {

@@ -32,3 +32,9 @@ button {
   border-radius: 4px; font-family: inherit; cursor: pointer;
 }
 button:hover { filter: brightness(0.9); }
+.allele-bars-row { display: flex; gap: 16px; flex-wrap: wrap; }
+.allele-bars-card {
+  background: var(--panel); border-radius: 8px; padding: 8px 12px;
+  min-width: 520px;
+}
+.allele-bars-card h3 { margin: 0 0 4px 0; font-size: 13px; }
