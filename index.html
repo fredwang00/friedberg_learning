@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Friedberg × Modern Wisdom — Learning Playgrounds</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --fg: #e8e8ec;
+      --muted: #888;
+      --panel: #15151d;
+      --accent: #4ade80;
+      --accent-ethics: #f59e0b;
+      --accent-pop: #60a5fa;
+      --border: #444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      line-height: 1.5;
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+    header h1 {
+      font-family: ui-serif, Georgia, serif;
+      font-weight: 500;
+      font-size: 28px;
+      margin: 0 0 8px;
+    }
+    header p {
+      color: var(--muted);
+      margin: 0 0 6px;
+      font-size: 14px;
+    }
+    header .attribution {
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .arc {
+      margin: 40px 0;
+      padding: 16px 20px;
+      background: var(--panel);
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+      font-size: 14px;
+    }
+    .arc strong { font-family: ui-serif, Georgia, serif; }
+    .apps {
+      display: grid;
+      gap: 16px;
+    }
+    .app-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 24px;
+      text-decoration: none;
+      color: var(--fg);
+      transition: transform 0.1s ease, border-color 0.1s ease;
+      display: block;
+    }
+    .app-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+    .app-card h2 {
+      margin: 0 0 6px;
+      font-family: ui-serif, Georgia, serif;
+      font-weight: 500;
+      font-size: 20px;
+      color: var(--accent);
+    }
+    .app-card .subtitle {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--muted);
+      font-family: ui-monospace, Menlo, monospace;
+    }
+    .app-card .pitch {
+      margin: 0 0 10px;
+      font-size: 14px;
+    }
+    .app-card .tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+    }
+    .tag {
+      padding: 2px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .tag.biology { border-color: var(--accent); color: var(--accent); }
+    .tag.ethics  { border-color: var(--accent-ethics); color: var(--accent-ethics); }
+    .tag.pop     { border-color: var(--accent-pop); color: var(--accent-pop); }
+    footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    footer code {
+      background: var(--panel);
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-family: ui-monospace, Menlo, monospace;
+    }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Friedberg × Modern Wisdom — Learning Playgrounds</h1>
+      <p>Single-file HTML visualizers for ideas from the April 2026 episode.</p>
+      <p class="attribution">Each app is a separate repo under <code>~/code/active/friedberg_learning/</code>. Served here from one static server.</p>
+    </header>
+
+    <div class="arc">
+      <strong>The arc:</strong> ribosome-proofreading gives you the <em>molecular mechanism</em> of selection at the pico-scale. embryo-picker gives you the <em>individual decision</em> at the clinical scale. longevity-arms-race gives you the <em>population consequences</em> at the civilizational scale. Zoom out by a factor of 10¹⁵ across three apps.
+    </div>
+
+    <div class="apps">
+      <a class="app-card" href="./ribosome-proofreading/">
+        <h2>ribosome-proofreading</h2>
+        <div class="subtitle">Molecular scale — kinetic proofreading at the bacterial ribosome</div>
+        <p class="pitch">Gillespie simulator of the Rodnina two-checkpoint scheme. Tune f₁ and f₂, apply streptomycin or kirromycin, ablate checkpoint 2, and watch the speed-vs-fidelity Pareto frontier emerge from physics. Six live sanity invariants.</p>
+        <div class="tags">
+          <span class="tag biology">biology</span>
+          <span class="tag">mechanism</span>
+          <span class="tag">Gillespie</span>
+        </div>
+      </a>
+
+      <a class="app-card" href="./embryo-picker/">
+        <h2>embryo-picker</h2>
+        <div class="subtitle">Clinical scale — polygenic embryo selection with pleiotropy</div>
+        <p class="pitch">SNP-level genome (300 loci), 15-embryo Mendelian cohort, drag weight sliders across IQ / height / schizophrenia / depression / CHD / Alzheimer. Watch the winner flip and read the surprise callouts: "raising IQ weight by +2 shifted schizophrenia z from −0.4 to +0.1 — three shared SNPs." Pleiotropy you can't opt out of.</p>
+        <div class="tags">
+          <span class="tag ethics">ethics</span>
+          <span class="tag">polygenic</span>
+          <span class="tag">decision</span>
+        </div>
+      </a>
+
+      <a class="app-card" href="./longevity-arms-race/">
+        <h2>longevity-arms-race</h2>
+        <div class="subtitle">Population scale — Williamson's competitive-dynamics argument</div>
+        <p class="pitch">Two populations of 2,000 evolve for 50 generations on 7 real longevity alleles (FOXO3, APOE ε2/ε4, klotho, CETP, TP53, IGF1R). Pop A runs Rung-2 IVF selection; Pop B reproduces randomly. Dial the α switching rate to watch Pop B defect as the lifespan gap opens. Complete FOXO3 sweep and APOE-ε4 elimination in under 50 generations at full selection.</p>
+        <div class="tags">
+          <span class="tag pop">population</span>
+          <span class="tag">Wright-Fisher</span>
+          <span class="tag">game theory</span>
+        </div>
+      </a>
+    </div>
+
+    <footer>
+      To run: <code>cd ~/code/active/friedberg_learning && python3 -m http.server 8000</code>, then open <code>http://localhost:8000/</code>.
+      <br>
+      Source material: David Friedberg on <em>Modern Wisdom</em> with Chris Williamson, April 2026.
+    </footer>
+  </main>
+</body>
+</html>
