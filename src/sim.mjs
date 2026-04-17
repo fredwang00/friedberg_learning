@@ -15,6 +15,10 @@ export class Sim {
     this.alpha = alpha;
     this.listeners = {};
     this.history = [];
+    // Monotonically incremented at the start of each run(). Running loops
+    // capture their runId and abort cleanly if a newer run starts (e.g., user
+    // clicks Run while the page-load auto-run is still iterating).
+    this._runId = 0;
   }
 
   on(event, fn) {
@@ -48,6 +52,7 @@ export class Sim {
   }
 
   async run() {
+    const myRunId = ++this._runId;
     const initRng = mulberry32(this.seed);
     let popA = makePopulation(this.N, ALLELES, initRng);
     let popB = makePopulation(this.N, ALLELES, initRng);
@@ -68,10 +73,14 @@ export class Sim {
       });
       flipNonDefectors(defectors, this.alpha, mulberry32(this.seed + 1000 + gen * 3 + 2));
       const snap = this._snapshot(popA, popB, defectors);
+      // Bail if a newer run() has started. The newer run already owns
+      // this.history; pushing would interleave snapshots.
+      if (this._runId !== myRunId) return;
       this.history.push(snap);
       this.emit('generationAdvanced', { gen: gen + 1, snapshot: snap });
       if (gen % 5 === 4) await new Promise(r => setTimeout(r, 0));
     }
+    if (this._runId !== myRunId) return;
     this.emit('simComplete', this.history);
   }
 }

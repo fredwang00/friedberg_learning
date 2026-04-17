@@ -35,7 +35,7 @@ export function stepGeneration(pop, alleles, { strategy, numEmbryos = 15, select
     }
     const mode = strategy(parentAIdx, parentBIdx);
     const pick = mode === 'select'
-      ? pickBestEmbryo(embryos, alleles, selectionStrength)
+      ? pickBestEmbryo(embryos, alleles, selectionStrength, rng)
       : pickRandomEmbryo(embryos, rng);
     next[i] = embryos[pick];
   }

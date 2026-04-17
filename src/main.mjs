@@ -18,7 +18,8 @@ wireControls({
     sim.run();
   },
   onRunSanity: async () => {
-    obs.renderSanity({ _status: { passed: true, message: 'running…' } });
+    // Keep the prior sanity report visible while the new one computes
+    // (~1 second). Replacing with a fake pending row just added visual noise.
     const report = await runAllSanityChecks();
     obs.renderSanity(report);
   },
