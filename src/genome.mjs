@@ -101,3 +101,51 @@ export function populationStats(pool) {
     return { mean, sd: Math.sqrt(variance) };
   });
 }
+
+/** Draw an individual's genotype vector under Hardy-Weinberg. */
+export function generateParent(pool, rng) {
+  const g = new Array(pool.length);
+  for (let i = 0; i < pool.length; i++) {
+    const p = pool[i].maf;
+    const a1 = rng() < p ? 1 : 0;
+    const a2 = rng() < p ? 1 : 0;
+    g[i] = a1 + a2;
+  }
+  return g;
+}
+
+/** Transmit one allele from a parent genotype g ∈ {0,1,2}. */
+function transmitAllele(g, rng) {
+  if (g === 0) return 0;
+  if (g === 2) return 1;
+  return rng() < 0.5 ? 0 : 1;
+}
+
+/** Mendelian segregation: embryo receives one allele per SNP from each parent. */
+export function generateEmbryo(parentA, parentB, rng) {
+  const g = new Array(parentA.length);
+  for (let i = 0; i < parentA.length; i++) {
+    g[i] = transmitAllele(parentA[i], rng) + transmitAllele(parentB[i], rng);
+  }
+  return g;
+}
+
+/** Raw per-trait PGS: Σ β_{i,t} · genotype_i */
+export function computePgs(pool, genotype) {
+  const out = new Array(TRAITS.length).fill(0);
+  for (let i = 0; i < pool.length; i++) {
+    const g = genotype[i];
+    if (g === 0) continue;
+    const beta = pool[i].beta;
+    for (let t = 0; t < out.length; t++) {
+      out[t] += beta[t] * g;
+    }
+  }
+  return out;
+}
+
+export function zScorePgs(rawPgs, stats) {
+  return rawPgs.map((v, t) => (v - stats[t].mean) / stats[t].sd);
+}
+
+export { TRAITS };
