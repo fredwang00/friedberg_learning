@@ -1,0 +1,9 @@
+// main.mjs — app entry. Wires sim + renderers + controls.
+
+import { Sim } from './sim.mjs';
+
+const sim = new Sim({ seed: 42 });
+sim.resampleParents();
+sim.harvest();
+
+window.__sim = sim;
