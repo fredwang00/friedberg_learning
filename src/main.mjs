@@ -2,6 +2,7 @@
 
 import { Sim } from './sim.mjs';
 import { wireParents } from './parents.mjs';
+import { wireGrid } from './grid.mjs';
 
 const sim = new Sim({ seed: 42 });
 sim.resampleParents();
@@ -11,5 +12,6 @@ wireParents(sim, {
   onHarvest:  () => sim.harvest(),
   onResample: () => { sim.resampleParents(); sim.harvest(); },
 });
+wireGrid(sim);
 
 window.__sim = sim;
