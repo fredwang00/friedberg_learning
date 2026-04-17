@@ -57,20 +57,31 @@ Each individual has a length-7 genotype vector (one entry per locus, value ∈ {
 ### 5.2 Population initialization
 `N = 10,000` individuals per population. Each locus initialized from Hardy-Weinberg with the published population frequency (allele A draws = Binomial(2, p)). Both populations start with the same random seed for frequency, different seeds for individual genotypes.
 
-### 5.3 Generation step
-Per generation:
-1. Random mating within each population — individuals pair up uniformly.
-2. Each couple produces `NUM_EMBRYOS = 15` embryos via Mendelian segregation (each allele transmitted with prob 0.5 per transmission, independent per locus).
-3. **Pop A (selected):** compute per-embryo longevity PGS = `Σ_loci log(HR_locus) · genotype_locus`; pick the embryo with *lowest* PGS (lowest total log-HR = best expected survival). *Note:* under additive log-HR, selecting min ≈ selecting "best life expectancy under Cox model."
-4. **Pop B (random):** uniformly pick one embryo per couple.
-5. Population at generation `t+1` = the N picked embryos (one per couple). Since couples have one offspring each, N stays constant.
+### 5.3 Generation step (Wright-Fisher with IVF-selection)
+To keep population size constant at N, we use a Wright-Fisher reproduction model with embryo-level selection:
+
+Per generation, for each of N new-generation individuals:
+1. Draw two parents uniformly at random (with replacement) from the current generation — this is standard WF mating and sidesteps the "N/2 couples → N/2 offspring" demographic shrinkage.
+2. The two parents produce `NUM_EMBRYOS = 15` embryos via Mendelian segregation (each allele independently transmitted with prob 0.5 per allele copy, per locus).
+3. **Pop A (selected):** compute per-embryo longevity PGS = `Σ_loci log(HR_locus) · genotype_locus`; keep the embryo with *lowest* PGS (lowest total log-HR = longest expected survival under a Cox proportional-hazards reading).
+4. **Pop B (random):** pick one of the 15 embryos uniformly at random.
+5. The picked embryo becomes a gen-(t+1) individual.
+
+Repeat N times → full new generation.
+
+Note: individuals may serve as parent in multiple matings each generation. This is WF-standard and doesn't require "pair bonds." Selection happens within-sibship at the embryo level, not via parental fitness weighting.
 
 ### 5.4 Adoption dynamics
-Controlled by a per-generation switching rate `α ∈ [0, 1]`:
-- Each generation, independent fraction `α` of Pop B households switches to Pop A's strategy (selected offspring) for this generation only. Modeled as per-couple Bernoulli draw.
-- If `α = 0`, no defection — classic two-population experiment.
-- If `α = 1`, Pop B instantly becomes Pop A.
-- Intermediate values produce a sigmoidal catch-up as the lifespan gap widens and "pressure" rises. The user observes: "after ~15 generations with α=0.05, half of Pop B has defected; lifespan gap starts closing."
+Each Pop B individual carries a persistent `isDefector` flag. A defector's offspring (across all their WF mating events) use the Pop A strategy; non-defectors' offspring use random selection.
+
+Per generation, each non-defector flips their flag to true with probability α (the switching rate). Once defected, stays defected. Defection propagates implicitly: when a defector is picked as a parent in a WF mating event, the selection strategy for that mating event is "Pop A" (pick best embryo); otherwise "Pop B" (random).
+
+Fraction-of-Pop-B-defected grows from 0 at gen 0 toward 1 following `1 − (1−α)^t`. User can watch this curve on the observables sparkline.
+
+Edge cases:
+- `α = 0` — no defection ever; classic two-population experiment.
+- `α = 1` — Pop B instantly becomes Pop A at gen 1.
+- A mating event between a defector and non-defector uses Pop A strategy (defector's preference prevails — models the "one parent insists on IVF"). Simplification for V1.
 
 ## 6. Lifespan & mortality
 
