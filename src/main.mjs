@@ -30,4 +30,7 @@ runAllSanityChecks().then((r) => {
   console.log('Sanity on load:', r);
 });
 
+// Auto-run one sim on load so the app isn't blank.
+sim.run();
+
 window.__sim = sim;
