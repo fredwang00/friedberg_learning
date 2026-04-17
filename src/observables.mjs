@@ -108,8 +108,18 @@ export function wireObservables(sim) {
   sim.on('weightsChanged', ({ changed, prevSelectedZ, newSelectedZ }) => {
     drawSurprise(prevSelectedZ, newSelectedZ, changed);
     drawDetail();
+    drawVariance();
   });
-  sim.on('configChanged', drawDetail);
+  sim.on('configChanged', () => {
+    drawDetail();
+    drawVariance();
+  });
+
+  // Initial draw: main.mjs harvests the cohort before wiring, so the first
+  // cohortChanged event fires into no listeners. Populate now.
+  drawDetail();
+  drawSurprise(null, null, null);
+  drawVariance();
 
   return { renderSanity };
 }

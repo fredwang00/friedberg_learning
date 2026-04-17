@@ -25,6 +25,7 @@ export class Sim {
     this._fullPool = null;
     this.listeners = {};
     this.harvestCounter = 0;
+    this.resampleCounter = 0;
   }
 
   on(event, fn) {
@@ -37,18 +38,21 @@ export class Sim {
   }
 
   resampleParents() {
-    const rngA = mulberry32(this.seed + 10001);
-    const rngB = mulberry32(this.seed + 10002);
+    // Use a generation counter with a wide stride so parent A/B seeds can
+    // never collide with the next generation's parent A/B seeds. Earlier
+    // version incremented seed by 1 per generation, causing (seed+10002)
+    // from gen N (parent B) to equal (seed+1+10001) from gen N+1 (parent A).
+    const baseSeed = this.seed + this.resampleCounter * 1000;
     this.parents = {
-      A: generateParent(this.pool, rngA),
-      B: generateParent(this.pool, rngB),
+      A: generateParent(this.pool, mulberry32(baseSeed + 1)),
+      B: generateParent(this.pool, mulberry32(baseSeed + 2)),
     };
     this.parentsZ = {
       A: zScorePgs(computePgs(this.pool, this.parents.A), this.stats),
       B: zScorePgs(computePgs(this.pool, this.parents.B), this.stats),
     };
     this.embryos = [];
-    this.seed += 1;
+    this.resampleCounter++;
     this.emit('parentsChanged', this.parents);
   }
 
@@ -94,6 +98,7 @@ export class Sim {
 
   setAblated(v) {
     this.ablated = !!v;
+    let poolChanged = false;
     if (this.ablated && !this._fullPool) {
       this._fullPool = this.pool;
       this.pool = this.pool.map(snp => {
@@ -106,10 +111,22 @@ export class Sim {
         return { maf: snp.maf, beta };
       });
       this.stats = populationStats(this.pool);
+      poolChanged = true;
     } else if (!this.ablated && this._fullPool) {
       this.pool = this._fullPool;
       this._fullPool = null;
       this.stats = populationStats(this.pool);
+      poolChanged = true;
+    }
+    // When the pool changes, the parent z-scores are stale — they were
+    // computed against the previous stats. Recompute so the top-band bar
+    // chart reflects the current distribution.
+    if (poolChanged && this.parents) {
+      this.parentsZ = {
+        A: zScorePgs(computePgs(this.pool, this.parents.A), this.stats),
+        B: zScorePgs(computePgs(this.pool, this.parents.B), this.stats),
+      };
+      this.emit('parentsChanged', this.parents);
     }
     if (this.parents) this.harvest();
     this.emit('configChanged', { ablated: this.ablated });
