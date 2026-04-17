@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>longevity-arms-race</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <header id="page-header">
+      <h1>Longevity-Allele Arms Race</h1>
+      <p>Williamson's argument made mechanical: once one population selects on longevity, how fast does the gap open — and how long until the other side defects?</p>
+    </header>
+    <section id="allele-bars"></section>
+    <section id="lifespan-plot"></section>
+    <section id="bottom">
+      <div id="controls">
+        <h3>Controls</h3>
+        <label>Population size N
+          <input type="range" id="c-N" min="500" max="10000" step="500" value="2000">
+          <output id="c-N-val">2000</output>
+        </label>
+        <label>Generations
+          <input type="range" id="c-gens" min="10" max="100" step="5" value="50">
+          <output id="c-gens-val">50</output>
+        </label>
+        <label>Selection strength
+          <input type="range" id="c-strength" min="0" max="1" step="0.05" value="1">
+          <output id="c-strength-val">1.00</output>
+        </label>
+        <label>Pop B switching rate α
+          <input type="range" id="c-alpha" min="0" max="0.2" step="0.005" value="0.05">
+          <output id="c-alpha-val">0.050</output>
+        </label>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-run">Run simulation</button>
+          <button id="btn-sanity">Run sanity checks</button>
+        </div>
+      </div>
+      <div id="observables">
+        <h3>Observables</h3>
+        <div id="final-gap"></div>
+        <div id="allele-table"></div>
+        <div id="adoption-sparkline"></div>
+        <div id="sanity-report"></div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./src/main.mjs"></script>
+</body>
+</html>

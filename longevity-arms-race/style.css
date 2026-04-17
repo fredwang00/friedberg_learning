@@ -1,0 +1,45 @@
+:root {
+  --bg: #0a0a0f;
+  --fg: #e8e8ec;
+  --accent: #4ade80;
+  --accent-pop-a: #4ade80;
+  --accent-pop-b: #94a3b8;
+  --accent-warn: #f59e0b;
+  --accent-bad:  #f87171;
+  --muted: #444;
+  --panel: #15151d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: ui-sans-serif, system-ui, sans-serif; }
+h1, h2, h3 { font-family: ui-serif, Georgia, serif; font-weight: 500; }
+#app {
+  display: grid;
+  grid-template-rows: auto 20vh 42vh 1fr;
+  min-height: 100vh;
+}
+#page-header { padding: 10px 16px; border-bottom: 1px solid var(--muted); }
+#page-header h1 { margin: 0; font-size: 18px; }
+#page-header p  { margin: 4px 0 0; font-size: 12px; color: #aaa; }
+#allele-bars, #lifespan-plot, #bottom { border-bottom: 1px solid var(--muted); padding: 12px 16px; overflow: auto; }
+#bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+#controls, #observables {
+  background: var(--panel); border-radius: 8px; padding: 12px;
+  display: grid; gap: 8px; align-content: start;
+}
+#controls label { display: grid; grid-template-columns: 180px 1fr 70px; gap: 8px; align-items: center; font-size: 13px; }
+button {
+  background: var(--accent); color: var(--bg); border: 0; padding: 6px 12px;
+  border-radius: 4px; font-family: inherit; cursor: pointer;
+}
+button:hover { filter: brightness(0.9); }
+.allele-bars-row { display: flex; gap: 16px; flex-wrap: wrap; }
+.allele-bars-card {
+  background: var(--panel); border-radius: 8px; padding: 8px 12px;
+  min-width: 520px;
+}
+.allele-bars-card h3 { margin: 0 0 4px 0; font-size: 13px; }
+.allele-tbl { font-size: 11px; border-collapse: collapse; }
+.allele-tbl th, .allele-tbl td { padding: 2px 8px; text-align: left; }
+.allele-tbl th { color: #aaa; font-weight: normal; border-bottom: 1px solid var(--muted); }
+.caption { font-size: 11px; color: #888; margin-top: 4px; }
+#observables h4 { margin: 6px 0 2px; font-size: 13px; }
