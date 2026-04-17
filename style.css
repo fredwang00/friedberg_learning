@@ -38,3 +38,8 @@ button:hover { filter: brightness(0.9); }
   min-width: 520px;
 }
 .allele-bars-card h3 { margin: 0 0 4px 0; font-size: 13px; }
+.allele-tbl { font-size: 11px; border-collapse: collapse; }
+.allele-tbl th, .allele-tbl td { padding: 2px 8px; text-align: left; }
+.allele-tbl th { color: #aaa; font-weight: normal; border-bottom: 1px solid var(--muted); }
+.caption { font-size: 11px; color: #888; margin-top: 4px; }
+#observables h4 { margin: 6px 0 2px; font-size: 13px; }
